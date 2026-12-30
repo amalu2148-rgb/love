@@ -103,22 +103,11 @@
             width: 100%;
             height: 100%;
         }
-
-        #audio-status {
-            position: fixed;
-            bottom: 10px;
-            right: 12px;
-            font-size: 11px;
-            color: #ff4757;
-            opacity: 0.75;
-            z-index: 20;
-            pointer-events: none;
-        }
     </style>
 </head>
 <body onclick="startExperience()" ontouchstart="startExperience()">
 
-    <audio id="bg-music" src="./music.mp3" preload="auto" loop playsinline></audio>
+    <audio id="bg-music" src="./music.mp3" preload="auto" playsinline></audio>
 
     <div id="intro-screen">
         <div class="sys-line"><span class="sys-tag">[system]</span> Initializing heart.PROTOCOL_v2.0...</div>
@@ -132,10 +121,9 @@
         <canvas id="heartCanvas"></canvas>
     </div>
 
-    <div id="audio-status"></div>
-
     <script>
         let started = false;
+        const startSeconds = 33;
 
         const songPhrases = [
             "дам потрогать картинки",
@@ -167,17 +155,15 @@
             started = true;
 
             const audio = document.getElementById('bg-music');
-            const statusBox = document.getElementById('audio-status');
             audio.volume = 1.0;
+            audio.currentTime = startSeconds;
 
-            audio.play().catch((err) => {
-                statusBox.textContent = "Ошибка звука: файл music.mp3 не найден или заблокирован";
-                console.log("Audio error:", err);
+            audio.addEventListener('ended', () => {
+                audio.currentTime = startSeconds;
+                audio.play();
             });
 
-            audio.onerror = () => {
-                statusBox.textContent = "Файл music.mp3 не найден рядом с index.html";
-            };
+            audio.play().catch((err) => console.log("Audio error:", err));
 
             const intro = document.getElementById('intro-screen');
             intro.style.opacity = '0';
@@ -203,13 +189,11 @@
             const centerX = w / 2;
             const centerY = h / 2 + (isMobile ? 10 : 15);
 
-            // Классическая пропорция четкого сердца
             const scale = isMobile ? (w * 0.42) : Math.min(w * 0.30, h * 0.38);
 
             function isInsideHeart(px, py) {
                 const x = (px - centerX) / scale;
                 const y = -(py - centerY) / scale;
-                // Четкая формула сердца с глубокой выемкой сверху и острым низом
                 const yMod = y - 0.72 * Math.pow(Math.abs(x), 0.65);
                 return (x * x + yMod * yMod) <= 0.85;
             }
