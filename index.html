@@ -105,12 +105,9 @@
         }
     </style>
 </head>
-<body onclick="startExperience()">
+<body onclick="startExperience()" ontouchstart="startExperience()">
 
-    <audio id="bg-music" preload="auto" loop playsinline>
-        <source src="music.mp3" type="audio/mpeg">
-        <source src="https://githubusercontent.com" type="audio/mpeg">
-    </audio>
+    <audio id="bg-music" src="music.mp3" preload="auto" loop playsinline></audio>
 
     <div id="intro-screen">
         <div class="sys-line"><span class="sys-tag">[system]</span> Initializing heart.PROTOCOL_v2.0...</div>
@@ -184,14 +181,12 @@
             const centerX = w / 2;
             const centerY = h / 2 - 10;
 
-            // Делаем сердце более вытянутым и фигурным (особенно для узкого экрана телефона)
             const scaleX = isMobile ? (w * 0.41) : Math.min(w * 0.34, h * 0.37);
             const scaleY = isMobile ? (w * 0.49) : Math.min(w * 0.37, h * 0.40);
 
             function isInsideHeart(px, py) {
                 const nx = (px - centerX) / scaleX;
                 const ny = -(py - centerY) / scaleY;
-                // Заостряем форму сердца для лучшей читаемости силуэта
                 const modY = ny - 0.18 * Math.sqrt(Math.abs(nx));
                 return (nx * nx + modY * modY - 1) <= 0;
             }
