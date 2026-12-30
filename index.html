@@ -18,15 +18,16 @@ body { background-color: #020204; color: #ffffff; height: 100vh; width: 100vw; o
 .hint-line { margin-top: 6px; font-size: 13px; color: #888888; }
 #heart-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #1d030b 0%, #020204 75%); }
 canvas { display: block; width: 100%; height: 100%; }
-#typewriter-box { position: fixed; bottom: 38px; left: 50%; transform: translateX(-50%); padding: 10px 26px; background: rgba(255, 42, 85, 0.12); border: 1px solid rgba(255, 42, 85, 0.45); border-radius: 20px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 18px; font-weight: bold; letter-spacing: 3px; color: #ffffff; text-shadow: 0 0 12px #ff2a55; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; z-index: 15; }
-.cursor { display: inline-block; width: 2px; height: 18px; background-color: #ff2a55; margin-left: 4px; vertical-align: middle; animation: blink 0.8s infinite; }
+#typewriter-box { position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%); padding: 9px 24px; background: rgba(255, 42, 85, 0.12); border: 1px solid rgba(255, 42, 85, 0.45); border-radius: 20px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 17px; font-weight: bold; letter-spacing: 3px; color: #ffffff; text-shadow: 0 0 12px #ff2a55; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; z-index: 15; }
+.cursor { display: inline-block; width: 2px; height: 17px; background-color: #ff2a55; margin-left: 4px; vertical-align: middle; animation: blink 0.8s infinite; }
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+#signature { position: fixed; bottom: 14px; left: 16px; font-size: 12px; color: rgba(255, 255, 255, 0.45); letter-spacing: 0.5px; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; z-index: 15; }
 </style>
 </head>
 <body onclick="handleInteraction(event)" ontouchstart="handleInteraction(event)">
-<audio id="bg-music" src="./music.mp3" preload="auto" playsinline crossorigin="anonymous"></audio>
+<audio id="bg-music" src="./music.mp3" preload="auto" playsinline></audio>
 <div id="intro-screen">
-<div class="sys-line"><span class="sys-tag">[system]</span> Initializing heart_for_Yulia.v3_MAX...</div>
+<div class="sys-line"><span class="sys-tag">[system]</span> Initializing heart_for_Yulia.v3...</div>
 <div class="sys-line"><span class="sys-tag">[status]</span> <span class="status-ready">READY</span></div>
 <div class="prompt-line">&gt; Секретное сообщение для Юли, открой его</div>
 <div class="secret-btn">🔒 ОТКРЫТЬ ДЛЯ ЮЛИ</div>
@@ -34,6 +35,7 @@ canvas { display: block; width: 100%; height: 100%; }
 </div>
 <div id="heart-screen"><canvas id="heartCanvas"></canvas></div>
 <div id="typewriter-box"><span id="typed-text"></span><span class="cursor"></span></div>
+<div id="signature">от Давидика</div>
 
 <script>
 let started = false;
@@ -41,8 +43,6 @@ const startSeconds = 33;
 let sparks = [];
 let shockwaves = [];
 let stars = [];
-let analyser = null;
-let dataArray = null;
 let typingStarted = false;
 const songPhrases = ["дам потрогать картинки", "на теле моём", "привела домой", "Бася приезжай", "будем в топле", "сварю макарон", "покушаем вместе", "сиять наш дом", "будь вежлива", "будь послушна", "меня послушай", "не будет скучно", "я тебе обещаю", "зови меня слон", "я такой тихий", "по телу мурашки", "фразы цитируют", "фонарь погас", "двери закрыты", "он её любит"];
 const colors = ["#ff2a55", "#ff0a37", "#ff4d6d", "#ff758f", "#ffffff", "#d90429"];
@@ -67,18 +67,6 @@ ctx.bezierCurveTo(x, y + size * 0.75, x + size / 2, y + size / 2, x + size / 2, 
 ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + size / 4);
 ctx.fill();
 }
-function setupAudioVisualizer(audio) {
-try {
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-const audioCtx = new AudioCtx();
-const source = audioCtx.createMediaElementSource(audio);
-analyser = audioCtx.createAnalyser();
-analyser.fftSize = 128;
-source.connect(analyser);
-analyser.connect(audioCtx.destination);
-dataArray = new Uint8Array(analyser.frequencyBinCount);
-} catch (e) { console.log("Visualizer fallback active"); }
-}
 function startTypewriter() {
 if (typingStarted) return;
 typingStarted = true;
@@ -98,16 +86,25 @@ function startExperience() {
 started = true;
 const audio = document.getElementById('bg-music');
 audio.volume = 1.0;
+const playPromise = audio.play();
+if (playPromise !== undefined) {
+playPromise.then(function() {
 audio.currentTime = startSeconds;
-setupAudioVisualizer(audio);
-audio.addEventListener('ended', function() { audio.currentTime = startSeconds; audio.play(); });
-audio.play().catch(function(err) { console.log("Audio error:", err); });
+}).catch(function(err) { console.log("Audio error:", err); });
+} else {
+audio.currentTime = startSeconds;
+}
+audio.addEventListener('ended', function() {
+audio.currentTime = startSeconds;
+audio.play();
+});
 const intro = document.getElementById('intro-screen');
 intro.style.opacity = '0';
 intro.style.transform = 'scale(1.05)';
 setTimeout(function() {
 intro.style.display = 'none';
 document.getElementById('heart-screen').style.display = 'block';
+document.getElementById('signature').style.opacity = '1';
 initHeartAnimation();
 }, 500);
 }
@@ -121,7 +118,7 @@ canvas.height = h;
 const isMobile = w < 650;
 const centerX = w / 2;
 const centerY = h / 2 - (isMobile ? 15 : 5);
-const scale = isMobile ? (w * 0.41) : Math.min(w * 0.30, h * 0.37);
+const scale = isMobile ? (w * 0.43) : Math.min(w * 0.30, h * 0.37);
 function isInsideHeart(px, py) {
 const x = (px - centerX) / scale;
 const y = -(py - centerY) / scale;
@@ -168,22 +165,14 @@ let time = 0;
 function animate() {
 time += 0.045;
 ctx.clearRect(0, 0, w, h);
-let bassEnergy = 0;
-if (analyser && dataArray) {
-analyser.getByteFrequencyData(dataArray);
-let sum = 0;
-for (let b = 0; b < 8; b++) { sum += dataArray[b]; }
-bassEnergy = (sum / 8) / 255;
-}
-const fallbackBeat = Math.pow(Math.sin(time), 8) * 0.055 + Math.pow(Math.sin(time - 0.45), 12) * 0.03;
-const beat = bassEnergy > 0.1 ? Math.pow(bassEnergy, 2.2) * 0.14 : fallbackBeat;
+const beat = Math.pow(Math.sin(time), 8) * 0.055 + Math.pow(Math.sin(time - 0.45), 12) * 0.03;
 const pulseScale = 1 + beat;
-if (beat > 0.075 && Date.now() - lastWaveTime > 380) {
-shockwaves.push({ r: scale * 0.5, alpha: 0.55 });
+if (beat > 0.05 && Date.now() - lastWaveTime > 650) {
+shockwaves.push({ r: scale * 0.5, alpha: 0.5 });
 lastWaveTime = Date.now();
 }
 if (Math.random() < 0.015) {
-stars.push({ x: Math.random() * w, y: -10, vx: -3 - Math.random() * 4, vy: 4 + Math.random() * 5, len: 35 + Math.random() * 40, alpha: 0.9 });
+stars.push({ x: Math.random() * w, y: -10, vx: -3 - Math.random() * 4, vy: 4 + Math.random() * 5, alpha: 0.9 });
 }
 for (let st = stars.length - 1; st >= 0; st--) {
 const s = stars[st];
@@ -205,8 +194,8 @@ ctx.fillStyle = glow;
 ctx.fillRect(0, 0, w, h);
 for (let sw = shockwaves.length - 1; sw >= 0; sw--) {
 const wave = shockwaves[sw];
-wave.r += 3.2;
-wave.alpha -= 0.012;
+wave.r += 2.8;
+wave.alpha -= 0.01;
 if (wave.alpha <= 0) { shockwaves.splice(sw, 1); continue; }
 ctx.save();
 ctx.beginPath();
@@ -281,4 +270,3 @@ animate();
 </script>
 </body>
 </html>
-
