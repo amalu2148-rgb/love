@@ -26,7 +26,7 @@
 
         #intro-screen {
             width: 90%;
-            max-width: 420px;
+            max-width: 440px;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
@@ -35,7 +35,7 @@
         }
 
         .sys-line {
-            font-size: 14px;
+            font-size: 15px;
             color: #b0b0b0;
         }
 
@@ -50,7 +50,7 @@
 
         .prompt-line {
             margin-top: 10px;
-            font-size: 15px;
+            font-size: 16px;
             font-style: italic;
             font-weight: bold;
             color: #ffffff;
@@ -59,20 +59,20 @@
         .secret-btn {
             margin-top: 8px;
             width: 100%;
-            padding: 15px 20px;
+            padding: 16px 20px;
             background-color: #6b1525;
             border: 1.5px solid #ff2a55;
             border-radius: 6px;
             color: #ffffff;
             font-family: 'Courier New', Courier, monospace;
-            font-size: 15px;
+            font-size: 16px;
             font-weight: bold;
             letter-spacing: 1px;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            box-shadow: 0 0 15px rgba(255, 42, 95, 0.35);
+            box-shadow: 0 0 15px rgba(255, 42, 85, 0.35);
             transition: transform 0.15s ease, background-color 0.2s ease;
         }
 
@@ -103,9 +103,7 @@
 </head>
 <body onclick="startExperience()">
 
-    <audio id="bg-music" loop>
-        <source src="music.mp3" type="audio/mpeg">
-    </audio>
+    <audio id="bg-music" src="music.mp3" preload="auto" loop></audio>
 
     <div id="intro-screen">
         <div class="sys-line"><span class="sys-tag">[system]</span> Initializing heart.PROTOCOL_v2.0...</div>
@@ -153,7 +151,7 @@
 
             const audio = document.getElementById('bg-music');
             audio.currentTime = 33;
-            audio.play().catch(() => {});
+            audio.play().catch((e) => console.log("Ошибка звука:", e));
 
             const intro = document.getElementById('intro-screen');
             intro.style.opacity = '0';
@@ -173,9 +171,10 @@
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
 
+            const isMobile = canvas.width < 600;
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2 - 15;
-            const scale = Math.min(canvas.width, canvas.height) / 36;
+            const scale = isMobile ? canvas.width / 34 : Math.min(canvas.width, canvas.height) / 38;
 
             function isInsideHeart(x, y) {
                 const nx = (x - centerX) / scale;
@@ -187,8 +186,9 @@
             const borderWords = [];
             const innerWords = [];
 
-            const stepY = 14;
-            const stepX = 48;
+            const stepY = isMobile ? 16 : 22;
+            const stepX = isMobile ? 68 : 115;
+            const fontSize = isMobile ? 8 : 11;
 
             for (let y = centerY - 16 * scale; y <= centerY + 18 * scale; y += stepY) {
                 let rowPoints = [];
@@ -224,11 +224,11 @@
 
             function animate() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.font = "bold 7.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+                ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
                 ctx.textAlign = "center";
 
                 if (visibleCount < allWords.length) {
-                    visibleCount += 1.4;
+                    visibleCount += 1.2;
                 }
 
                 for (let i = 0; i < Math.min(Math.floor(visibleCount), allWords.length); i++) {
