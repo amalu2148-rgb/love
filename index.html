@@ -2,374 +2,270 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ЗОНА-86 // ВЫЖИВАНИЕ 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>ПЕРИМЕТР-3D // АВТОНОМНЫЙ ДВИЖОК</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
   body { background: #000; color: #e6edf3; font-family: 'Courier New', monospace; overflow: hidden; width: 100vw; height: 100vh; }
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; flex-direction: column; justify-content: space-between; padding: 20px; }
-  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; }
-  .panel { background: rgba(10, 14, 18, 0.78); border: 1px solid rgba(255, 165, 0, 0.4); padding: 12px 16px; border-radius: 4px; backdrop-filter: blur(4px); }
-  .stat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; font-weight: bold; }
-  .bar-bg { width: 140px; height: 8px; background: #1c2128; border: 1px solid #444; overflow: hidden; }
-  .bar-fill { height: 100%; transition: width 0.15s; }
-  #hp-bar { background: #ff3b3b; width: 100%; }
-  #stamina-bar { background: #00d2ff; width: 100%; }
-  #crosshair { position: fixed; top: 50%; left: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); pointer-events: none; z-index: 12; display: none; }
-  #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(0, 255, 136, 0.85); }
-  #crosshair::before { top: 8px; left: 0; width: 18px; height: 2px; }
-  #crosshair::after { left: 8px; top: 0; width: 2px; height: 18px; }
-  #damage-flash { position: fixed; inset: 0; background: radial-gradient(circle, transparent 40%, rgba(255,0,0,0.65) 100%); opacity: 0; pointer-events: none; z-index: 9; transition: opacity 0.15s; }
-  #menu { position: fixed; inset: 0; background: radial-gradient(circle at center, #14191f 0%, #050709 100%); z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
-  .logo { font-size: 32px; font-weight: bold; color: #ff9f1c; letter-spacing: 4px; text-shadow: 0 0 20px rgba(255, 159, 28, 0.5); margin-bottom: 10px; }
-  .sub { max-width: 500px; color: #8b949e; font-size: 14px; line-height: 1.6; margin-bottom: 25px; }
-  .btn-play { background: #ff9f1c; color: #000; border: none; padding: 16px 42px; font-size: 16px; font-weight: bold; font-family: inherit; letter-spacing: 2px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 25px rgba(255, 159, 28, 0.4); }
-  .btn-play:hover { background: #ffbf69; }
-  #mob-ui { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; }
-  #joy-zone { position: absolute; bottom: 25px; left: 25px; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.05); pointer-events: auto; touch-action: none; }
-  #joy-stick { position: absolute; top: 35px; left: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,159,28,0.6); }
-  #fire-btn { position: absolute; bottom: 35px; right: 30px; width: 75px; height: 75px; border-radius: 50%; background: rgba(255, 59, 59, 0.5); border: 2px solid #ff3b3b; color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #menu { position: fixed; inset: 0; background: radial-gradient(circle at center, #131a16 0%, #030504 100%); z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+  .title { font-size: 30px; font-weight: bold; color: #00ff88; letter-spacing: 3px; text-shadow: 0 0 18px rgba(0, 255, 136, 0.5); margin-bottom: 12px; }
+  .desc { max-width: 480px; font-size: 14px; color: #8b949e; line-height: 1.6; margin-bottom: 26px; }
+  .btn-start { background: #00ff88; color: #000; border: none; padding: 16px 40px; font-size: 16px; font-weight: bold; font-family: inherit; letter-spacing: 2px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 25px rgba(0, 255, 136, 0.4); }
+  .btn-start:active { transform: scale(0.96); }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; flex-direction: column; justify-content: space-between; padding: 16px; }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .box { background: rgba(6, 12, 9, 0.8); border: 1px solid rgba(0, 255, 136, 0.4); padding: 10px 14px; border-radius: 4px; font-size: 13px; }
+  .bar-wrap { width: 130px; height: 8px; background: #1c2420; border: 1px solid #333; margin-top: 4px; }
+  #hp-fill { width: 100%; height: 100%; background: #ff3b3b; transition: width 0.15s; }
+  #crosshair { position: fixed; top: 50%; left: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%); pointer-events: none; z-index: 12; display: none; }
+  #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(0, 255, 136, 0.9); }
+  #crosshair::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  #crosshair::after { left: 7px; top: 0; width: 2px; height: 16px; }
+  #dmg-flash { position: fixed; inset: 0; background: radial-gradient(circle, transparent 40%, rgba(255,0,0,0.7) 100%); opacity: 0; pointer-events: none; z-index: 9; transition: opacity 0.15s; }
+  #mob-controls { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+  #joy { position: absolute; bottom: 25px; left: 25px; width: 115px; height: 115px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.05); pointer-events: auto; touch-action: none; }
+  #stick { position: absolute; top: 32px; left: 32px; width: 50px; height: 50px; border-radius: 50%; background: rgba(0, 255, 136, 0.55); }
+  #fire-btn { position: absolute; bottom: 35px; right: 28px; width: 74px; height: 74px; border-radius: 50%; background: rgba(255, 59, 59, 0.5); border: 2px solid #ff3b3b; color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none; }
 </style>
-<script src="https://cloudflare.com"></script>
 </head>
 <body>
-<div id="damage-flash"></div>
+<div id="dmg-flash"></div>
 <div id="crosshair"></div>
 <div id="menu">
-  <div class="logo">ЗОНА-86 // ПЕРИМЕТР</div>
-  <div class="sub">Полноценный 3D-движок с динамическим светом, туманом, физикой баллистики и процедурным звуком.<br><br><b>ПК:</b> WASD — движение | Shift — бег | ЛКМ — огонь | R — перезарядка | F — фонарь<br><b>Телефон:</b> Стик слева + огонь справа + поворот пальцем</div>
-  <button class="btn-play" id="start-btn">ЗАПУСТИТЬ 3D-ДВИЖОК</button>
+  <div class="title">ПЕРИМЕТР-3D // АВТОНОМНЫЙ</div>
+  <div class="desc">3D-шутер от первого лица с текстурами, процедурным звуком, фонарём и волнами мутантов.<br><br><b>ПК:</b> WASD — ходьба | Мышь — обзор | ЛКМ — огонь | R — перезарядка<br><b>Телефон:</b> Стик слева + Огонь справа + Поворот пальцем</div>
+  <button class="btn-start" onclick="startEngine()">ЗАПУСТИТЬ ИГРУ</button>
 </div>
+
 <div id="hud">
-  <div class="top-bar">
-    <div class="panel">
-      <div class="stat-row"><span style="width:70px;color:#ff6b6b;">ЗДОРОВЬЕ</span><div class="bar-bg"><div id="hp-bar" class="bar-fill"></div></div></div>
-      <div class="stat-row"><span style="width:70px;color:#00d2ff;">ВЫНОСЛ.</span><div class="bar-bg"><div id="stamina-bar" class="bar-fill"></div></div></div>
-      <div style="font-size:12px;color:#8b949e;margin-top:4px;" id="wave-info">ВОЛНА: 1 | УБИТО: 0</div>
+  <div class="hud-top">
+    <div class="box">
+      <div style="font-weight:bold;color:#ff6b6b;">ЗДОРОВЬЕ: <span id="hp-txt">100</span>%</div>
+      <div class="bar-wrap"><div id="hp-fill"></div></div>
+      <div style="margin-top:6px;color:#8b949e;" id="wave-txt">ВОЛНА: 1 | УБИТО: 0</div>
     </div>
-    <div class="panel" style="text-align:right;">
-      <div style="font-size:18px;font-weight:bold;color:#ff9f1c;" id="ammo-info">30 / 120</div>
-      <div style="font-size:11px;color:#8b949e;" id="gun-status">АК-74М // ОДИН./АВТ.</div>
+    <div class="box" style="text-align:right;">
+      <div style="font-size:18px;font-weight:bold;color:#00ff88;" id="ammo-txt">30 / 120</div>
+      <div style="font-size:11px;color:#8b949e;" id="reload-txt">АК-74М ГОТОВ</div>
     </div>
   </div>
-  <div style="text-align:center;color:#ff9f1c;font-size:14px;text-shadow:0 0 8px #000;" id="center-alert"></div>
+  <div style="text-align:center;color:#00ff88;font-size:14px;" id="banner-txt"></div>
 </div>
 
-<div id="mob-ui">
-  <div id="joy-zone"><div id="joy-stick"></div></div>
+<div id="mob-controls">
+  <div id="joy"><div id="stick"></div></div>
   <div id="fire-btn">ОГОНЬ</div>
 </div>
+<canvas id="game"></canvas>
 
 <script>
-let scene, camera, renderer, flashlight, gunGroup, muzzleLight;
-let hp = 100, stamina = 100, ammo = 30, reserve = 120, reloading = false;
-let kills = 0, wave = 1, gameActive = false, isFiring = false, lastShot = 0;
-let yaw = 0, pitch = 0, bobTimer = 0;
-let keys = {}, joy = { active: false, x: 0, y: 0 }, touchLook = null;
-let enemies = [], bullets = [], obstacles = [], particles;
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const map = [
+  "11111111111111111111",
+  "10000000100000000001",
+  "10220000100022200001",
+  "10200000000000200001",
+  "10000111000000000101",
+  "10000100000011000101",
+  "10000000000010000001",
+  "11100002220000000001",
+  "10000002020000111001",
+  "10000000000000100001",
+  "10011000000000000001",
+  "10010000111100022001",
+  "10000000100000020001",
+  "10220000000000000001",
+  "10000000000110000001",
+  "11111111111111111111"
+].map(r => r.split('').map(Number));
+
+const MAP_W = 20, MAP_H = 16;
+let player = { x: 2.5, y: 2.5, dir: 0, hp: 100, ammo: 30, res: 120, bob: 0, recoil: 0, flash: 0 };
+let wave = 1, kills = 0, reloading = false, running = false, firing = false, lastShot = 0;
+let enemies = [], pickups = [], keys = {}, joy = { active: false, dx: 0, dy: 0 }, touchX = null;
 let audioCtx = null;
 
-function initSound() {
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  // Низкий ветер северного леса
-  const bufSize = audioCtx.sampleRate * 2;
-  const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-  const noise = audioCtx.createBufferSource();
-  noise.buffer = buf; noise.loop = true;
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'bandpass'; filter.frequency.value = 180; filter.Q.value = 3;
-  const gain = audioCtx.createGain(); gain.gain.value = 0.08;
-  noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-  noise.start();
+const tex1 = document.createElement('canvas'); tex1.width = 64; tex1.height = 64;
+const t1 = tex1.getContext('2d');
+t1.fillStyle = '#2d3532'; t1.fillRect(0, 0, 64, 64);
+for (let i = 0; i < 400; i++) {
+  t1.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.18)';
+  t1.fillRect(Math.random() * 64, Math.random() * 64, 3, 3);
+}
+t1.strokeStyle = 'rgba(0,0,0,0.4)'; t1.strokeRect(0, 0, 64, 32); t1.strokeRect(0, 32, 64, 32);
+
+const tex2 = document.createElement('canvas'); tex2.width = 64; tex2.height = 64;
+const t2 = tex2.getContext('2d');
+t2.fillStyle = '#3b2820'; t2.fillRect(0, 0, 64, 64);
+for (let y = 0; y < 64; y += 8) {
+  t2.fillStyle = y % 16 === 0 ? 'rgba(255,140,0,0.08)' : 'rgba(0,0,0,0.25)';
+  t2.fillRect(0, y, 64, 4);
+}
+function initAudio() {
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
 }
 
-function playGunshot() {
+function playShot() {
   if (!audioCtx) return;
   const now = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(160, now);
-  osc.frequency.exponentialRampToValueAtTime(28, now + 0.14);
+  osc.frequency.setValueAtTime(175, now);
+  osc.frequency.exponentialRampToValueAtTime(32, now + 0.14);
   gain.gain.setValueAtTime(0.35, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
   osc.connect(gain); gain.connect(audioCtx.destination);
   osc.start(now); osc.stop(now + 0.15);
 }
 
-function playReloadSound() {
-  if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-  [320, 480].forEach((f, idx) => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(f, now + idx * 0.45);
-    gain.gain.setValueAtTime(0.1, now + idx * 0.45);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.45 + 0.1);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(now + idx * 0.45); osc.stop(now + idx * 0.45 + 0.1);
-  });
-}
-function buildWorld() {
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x070a0d);
-  scene.fog = new THREE.FogExp2(0x070a0d, 0.032);
-
-  camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 120);
-  camera.position.set(0, 1.75, 0);
-
-  renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  document.body.appendChild(renderer.domElement);
-
-  // Лунный рассеянный свет
-  const hemi = new THREE.HemisphereLight(0x2a3b4c, 0x090c0e, 0.45);
-  scene.add(hemi);
-
-  // Тактический фонарь на оружии
-  flashlight = new THREE.SpotLight(0xfff4e0, 2.8, 42, Math.PI / 5, 0.45, 1.2);
-  flashlight.castShadow = true;
-  camera.add(flashlight);
-  camera.add(flashlight.target);
-  flashlight.target.position.set(0, 0, -10);
-
-  // Вспышка выстрела
-  muzzleLight = new THREE.PointLight(0xffaa00, 0, 12);
-  muzzleLight.position.set(0.25, -0.15, -1.2);
-  camera.add(muzzleLight);
-
-  // 3D-модель автомата в руках
-  gunGroup = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1c1f24, roughness: 0.4, metalness: 0.8 });
-  const woodMat = new THREE.MeshStandardMaterial({ color: 0x4a2511, roughness: 0.7 });
-  const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.45), bodyMat);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.35, 8), bodyMat);
-  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.35);
-  const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.07, 0.22), woodMat);
-  handguard.position.set(0, 0.01, -0.22);
-  const mag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.08), bodyMat);
-  mag.position.set(0, -0.12, -0.08); mag.rotation.x = 0.25;
-  gunGroup.add(receiver, barrel, handguard, mag);
-  gunGroup.position.set(0.26, -0.24, -0.45);
-  camera.add(gunGroup);
-  scene.add(camera);
-
-  // Земля
-  const groundGeo = new THREE.PlaneGeometry(160, 160, 40, 40);
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0x141a17, roughness: 0.95 });
-  const ground = new THREE.Mesh(groundGeo, groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  // Бетонные блоки, укрытия и северные сосны
-  const concreteMat = new THREE.MeshStandardMaterial({ color: 0x2b3036, roughness: 0.85 });
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x26170d, roughness: 0.9 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x0d2115, roughness: 0.9 });
-
-  for (let i = 0; i < 45; i++) {
-    const rx = (Math.random() - 0.5) * 110;
-    const rz = (Math.random() - 0.5) * 110;
-    if (Math.hypot(rx, rz) < 8) continue;
-
-    if (i % 3 === 0) {
-      const bw = 2 + Math.random() * 3;
-      const bh = 2 + Math.random() * 3.5;
-      const bd = 1.5 + Math.random() * 2;
-      const block = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), concreteMat);
-      block.position.set(rx, bh / 2, rz);
-      block.castShadow = true; block.receiveShadow = true;
-      scene.add(block);
-      obstacles.push({ x: rx, z: rz, r: Math.max(bw, bd) * 0.55 });
-    } else {
-      const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.35, 5, 7), trunkMat);
-      trunk.position.y = 2.5;
-      const crown1 = new THREE.Mesh(new THREE.ConeGeometry(2.2, 4.5, 7), leafMat);
-      crown1.position.y = 5.5;
-      const crown2 = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.8, 7), leafMat);
-      crown2.position.y = 7.8;
-      tree.add(trunk, crown1, crown2);
-      tree.position.set(rx, 0, rz);
-      scene.add(tree);
-      obstacles.push({ x: rx, z: rz, r: 0.6 });
-    }
-  }
-
-  // Атмосферные частицы (пепел/снег в свете фонаря)
-  const pGeo = new THREE.BufferGeometry();
-  const pCount = 900;
-  const pPos = new Float32Array(pCount * 3);
-  for (let i = 0; i < pCount * 3; i += 3) {
-    pPos[i] = (Math.random() - 0.5) * 80;
-    pPos[i + 1] = Math.random() * 14;
-    pPos[i + 2] = (Math.random() - 0.5) * 80;
-  }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-  particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x8899aa, size: 0.08, transparent: true, opacity: 0.6 }));
-  scene.add(particles);
-}
-function spawnWave(num) {
-  const count = 4 + num * 2;
-  const alertEl = document.getElementById('center-alert');
-  alertEl.innerText = `ВОЛНА ${num} // ПРИБЛИЖАЮТСЯ ТВАРИ (${count})`;
-  setTimeout(() => { alertEl.innerText = ''; }, 3000);
-
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1a0808, roughness: 0.6 });
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
+function spawnWave(wNum) {
+  const count = 4 + wNum * 2;
+  const b = document.getElementById('banner-txt');
+  b.innerText = `ВОЛНА ${wNum} // УГРОЗА: ${count}`;
+  setTimeout(() => { b.innerText = ''; }, 3000);
 
   for (let i = 0; i < count; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const dist = 28 + Math.random() * 20;
-    const mob = new THREE.Group();
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 1.5, 8), bodyMat);
-    torso.position.y = 0.85;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), bodyMat);
-    head.position.y = 1.75;
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), eyeMat);
-    eyeL.position.set(-0.1, 1.78, 0.24);
-    const eyeR = eyeL.clone(); eyeR.position.x = 0.1;
-    mob.add(torso, head, eyeL, eyeR);
-    mob.position.set(camera.position.x + Math.cos(ang) * dist, 0, camera.position.z + Math.sin(ang) * dist);
-    scene.add(mob);
-    enemies.push({ mesh: mob, hp: 60 + num * 15, speed: 0.042 + Math.min(0.03, num * 0.004) });
+    let ex, ey;
+    do {
+      ex = 1.5 + Math.random() * (MAP_W - 3);
+      ey = 1.5 + Math.random() * (MAP_H - 3);
+    } while (map[Math.floor(ey)][Math.floor(ex)] !== 0 || Math.hypot(ex - player.x, ey - player.y) < 6);
+    enemies.push({ x: ex, y: ey, hp: 60 + wNum * 15, spd: 0.024 + Math.min(0.02, wNum * 0.003), hitFlash: 0 });
   }
 }
 
 function shoot() {
   const now = performance.now();
-  if (reloading || now - lastShot < 115) return;
-  if (ammo <= 0) { reload(); return; }
+  if (reloading || now - lastShot < 120) return;
+  if (player.ammo <= 0) { reload(); return; }
 
   lastShot = now;
-  ammo--;
+  player.ammo--;
+  player.recoil = 18;
+  player.flash = 3;
+  playShot();
   updateHUD();
-  playGunshot();
 
-  // Отдача и вспышка
-  gunGroup.position.z += 0.06;
-  gunGroup.rotation.x += 0.06;
-  pitch += 0.012;
-  muzzleLight.intensity = 4;
-  setTimeout(() => { muzzleLight.intensity = 0; }, 45);
+  let bestTarget = null, bestDist = 999;
+  enemies.forEach(en => {
+    const dx = en.x - player.x, dy = en.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    let ang = Math.atan2(dy, dx) - player.dir;
+    while (ang < -Math.PI) ang += Math.PI * 2;
+    while (ang > Math.PI) ang -= Math.PI * 2;
 
-  // Трассер пули + проверка попадания Raycaster-ом
-  const ray = new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2(0, 0), camera);
-
-  for (let i = enemies.length - 1; i >= 0; i--) {
-    const en = enemies[i];
-    const hits = ray.intersectObjects(en.mesh.children);
-    if (hits.length > 0) {
-      en.hp -= 35;
-      en.mesh.position.addScaledVector(ray.ray.direction, 0.35);
-      if (en.hp <= 0) {
-        scene.remove(en.mesh);
-        enemies.splice(i, 1);
-        kills++;
-        updateHUD();
+    if (Math.abs(ang) < 0.14 && dist < bestDist) {
+      let wallHit = false;
+      for (let d = 0.2; d < dist; d += 0.2) {
+        if (map[Math.floor(player.y + Math.sin(player.dir) * d)][Math.floor(player.x + Math.cos(player.dir) * d)] > 0) {
+          wallHit = true; break;
+        }
       }
-      break;
+      if (!wallHit) { bestDist = dist; bestTarget = en; }
+    }
+  });
+
+  if (bestTarget) {
+    bestTarget.hp -= 35;
+    bestTarget.hitFlash = 4;
+    bestTarget.x += Math.cos(player.dir) * 0.25;
+    bestTarget.y += Math.sin(player.dir) * 0.25;
+    if (bestTarget.hp <= 0) {
+      if (Math.random() < 0.45) {
+        pickups.push({ x: bestTarget.x, y: bestTarget.y, type: Math.random() > 0.5 ? 'ammo' : 'hp' });
+      }
+      enemies = enemies.filter(e => e !== bestTarget);
+      kills++;
+      updateHUD();
     }
   }
 }
 
 function reload() {
-  if (reloading || ammo === 30 || reserve <= 0) return;
+  if (reloading || player.ammo === 30 || player.res <= 0) return;
   reloading = true;
-  document.getElementById('gun-status').innerText = 'ПЕРЕЗАРЯДКА...';
-  playReloadSound();
-  gunGroup.rotation.z = 0.5;
+  document.getElementById('reload-txt').innerText = 'ПЕРЕЗАРЯДКА...';
   setTimeout(() => {
-    const need = 30 - ammo;
-    const take = Math.min(need, reserve);
-    ammo += take; reserve -= take;
+    const take = Math.min(30 - player.ammo, player.res);
+    player.ammo += take; player.res -= take;
     reloading = false;
-    gunGroup.rotation.z = 0;
-    document.getElementById('gun-status').innerText = 'АК-74М // АВТ.';
+    document.getElementById('reload-txt').innerText = 'АК-74М ГОТОВ';
     updateHUD();
-  }, 1100);
+  }, 1000);
 }
 
 function updateHUD() {
-  document.getElementById('hp-bar').style.width = Math.max(0, hp) + '%';
-  document.getElementById('stamina-bar').style.width = Math.max(0, stamina) + '%';
-  document.getElementById('ammo-info').innerText = `${ammo} / ${reserve}`;
-  document.getElementById('wave-info').innerText = `ВОЛНА: ${wave} | УБИТО: ${kills}`;
+  document.getElementById('hp-txt').innerText = Math.max(0, Math.ceil(player.hp));
+  document.getElementById('hp-fill').style.width = Math.max(0, player.hp) + '%';
+  document.getElementById('ammo-txt').innerText = `${player.ammo} / ${player.res}`;
+  document.getElementById('wave-txt').innerText = `ВОЛНА: ${wave} | УБИТО: ${kills}`;
 }
 
-function animate() {
-  if (!gameActive) return;
-  requestAnimationFrame(animate);
+function canWalk(nx, ny) {
+  const m = 0.25;
+  return map[Math.floor(ny - m)][Math.floor(nx - m)] === 0 &&
+         map[Math.floor(ny + m)][Math.floor(nx + m)] === 0 &&
+         map[Math.floor(ny - m)][Math.floor(nx + m)] === 0 &&
+         map[Math.floor(ny + m)][Math.floor(nx - m)] === 0;
+}
 
-  if (isFiring) shoot();
+function update() {
+  if (firing) shoot();
+  player.recoil *= 0.78;
+  if (player.flash > 0) player.flash--;
 
-  // Плавный возврат оружия после отдачи
-  gunGroup.position.z += (-0.45 - gunGroup.position.z) * 0.2;
-  gunGroup.rotation.x += (0 - gunGroup.rotation.x) * 0.2;
+  let fwd = 0, str = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
+  if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
+  if (keys['KeyA']) str -= 1;
+  if (keys['KeyD']) str += 1;
+  if (keys['ArrowLeft']) player.dir -= 0.045;
+  if (keys['ArrowRight']) player.dir += 0.045;
+  if (joy.active) { fwd = -joy.dy; str = joy.dx; }
 
-  // Движение игрока
-  const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-  const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  let move = new THREE.Vector3();
+  const spd = 0.065;
+  const vx = (Math.cos(player.dir) * fwd - Math.sin(player.dir) * str) * spd;
+  const vy = (Math.sin(player.dir) * fwd + Math.cos(player.dir) * str) * spd;
 
-  if (keys['KeyW'] || keys['ArrowUp']) move.add(forward);
-  if (keys['KeyS'] || keys['ArrowDown']) move.sub(forward);
-  if (keys['KeyD'] || keys['ArrowRight']) move.add(right);
-  if (keys['KeyA'] || keys['ArrowLeft']) move.sub(right);
-  if (joy.active) {
-    move.addScaledVector(forward, -joy.y);
-    move.addScaledVector(right, joy.x);
+  if (vx !== 0 || vy !== 0) {
+    if (canWalk(player.x + vx, player.y)) player.x += vx;
+    if (canWalk(player.x, player.y + vy)) player.y += vy;
+    player.bob += 0.18;
+  } else {
+    player.bob *= 0.85;
   }
 
-  const sprinting = (keys['ShiftLeft'] && stamina > 5 && move.length() > 0);
-  const spd = sprinting ? 0.14 : 0.08;
-  if (sprinting) stamina = Math.max(0, stamina - 0.4);
-  else stamina = Math.min(100, stamina + 0.25);
-
-  if (move.length() > 0) {
-    move.normalize().multiplyScalar(spd);
-    const nextX = camera.position.x + move.x;
-    const nextZ = camera.position.z + move.z;
-    let blocked = false;
-    for (let o of obstacles) {
-      if (Math.hypot(nextX - o.x, nextZ - o.z) < o.r + 0.4) { blocked = true; break; }
+  pickups = pickups.filter(p => {
+    if (Math.hypot(player.x - p.x, player.y - p.y) < 0.6) {
+      if (p.type === 'hp') player.hp = Math.min(100, player.hp + 30);
+      else player.res += 60;
+      updateHUD();
+      return false;
     }
-    if (!blocked && Math.abs(nextX) < 75 && Math.abs(nextZ) < 75) {
-      camera.position.x = nextX; camera.position.z = nextZ;
-    }
-    bobTimer += sprinting ? 0.22 : 0.14;
-    camera.position.y = 1.75 + Math.sin(bobTimer) * 0.06;
-    gunGroup.position.x = 0.26 + Math.cos(bobTimer * 0.5) * 0.015;
-  }
+    return true;
+  });
 
-  camera.rotation.order = 'YXZ';
-  camera.rotation.y = yaw;
-  camera.rotation.x = Math.max(-1.2, Math.min(1.2, pitch));
-
-  // Интеллект врагов
   enemies.forEach(en => {
-    en.mesh.lookAt(camera.position.x, 0, camera.position.z);
-    const dir = new THREE.Vector3().subVectors(camera.position, en.mesh.position);
-    dir.y = 0;
-    const d = dir.length();
-    if (d > 1.3) {
-      dir.normalize().multiplyScalar(en.speed);
-      en.mesh.position.add(dir);
-    } else {
-      hp -= 0.45;
-      const fl = document.getElementById('damage-flash');
-      fl.style.opacity = 0.8;
-      setTimeout(() => { fl.style.opacity = 0; }, 120);
-      if (hp <= 0) {
-        gameActive = false;
+    if (en.hitFlash > 0) en.hitFlash--;
+    const ang = Math.atan2(player.y - en.y, player.x - en.x);
+    const ex = Math.cos(ang) * en.spd, ey = Math.sin(ang) * en.spd;
+    if (canWalk(en.x + ex, en.y)) en.x += ex;
+    if (canWalk(en.x, en.y + ey)) en.y += ey;
+
+    if (Math.hypot(player.x - en.x, player.y - en.y) < 0.6) {
+      player.hp -= 0.45;
+      updateHUD();
+      const fl = document.getElementById('dmg-flash');
+      fl.style.opacity = 0.75;
+      setTimeout(() => { fl.style.opacity = 0; }, 100);
+      if (player.hp <= 0) {
+        running = false;
         if (document.exitPointerLock) document.exitPointerLock();
-        alert(`ТЫ ПОГИБ В ЗОНЕ!\nВолна: ${wave} | Уничтожено мутантов: ${kills}`);
+        alert(`ИГРА ОКОНЧЕНА!\nВолна: ${wave} | Уничтожено целей: ${kills}`);
         location.reload();
       }
     }
@@ -377,84 +273,158 @@ function animate() {
 
   if (enemies.length === 0) {
     wave++;
-    reserve += 60;
-    hp = Math.min(100, hp + 25);
     spawnWave(wave);
   }
+}
+function draw() {
+  const w = canvas.width, h = canvas.height;
+  const bobY = Math.sin(player.bob) * 7;
 
-  particles.rotation.y += 0.0008;
-  updateHUD();
-  renderer.render(scene, camera);
+  ctx.fillStyle = '#070b09'; ctx.fillRect(0, 0, w, h / 2 + bobY);
+  const flGrad = ctx.createLinearGradient(0, h / 2, 0, h);
+  flGrad.addColorStop(0, '#0a0f0c'); flGrad.addColorStop(1, '#1a241f');
+  ctx.fillStyle = flGrad; ctx.fillRect(0, h / 2 + bobY, w, h / 2 - bobY);
+
+  const fov = Math.PI / 3;
+  const rays = Math.min(360, Math.floor(w / 2.5));
+  const stripW = w / rays;
+  const zBuf = new Array(rays);
+
+  for (let i = 0; i < rays; i++) {
+    const rAng = (player.dir - fov / 2) + (i / rays) * fov;
+    const sin = Math.sin(rAng), cos = Math.cos(rAng);
+    let dist = 0, hit = 0, hitX = 0;
+
+    while (hit === 0 && dist < 16) {
+      dist += 0.03;
+      const rx = player.x + cos * dist, ry = player.y + sin * dist;
+      const mx = Math.floor(rx), my = Math.floor(ry);
+      if (mx < 0 || mx >= MAP_W || my < 0 || my >= MAP_H) { hit = 1; dist = 16; }
+      else if (map[my][mx] > 0) {
+        hit = map[my][mx];
+        const wx = rx - mx, wy = ry - my;
+        hitX = (Math.abs(wx - 0.5) > Math.abs(wy - 0.5)) ? wy : wx;
+      }
+    }
+
+    const perp = dist * Math.cos(rAng - player.dir);
+    zBuf[i] = perp;
+    const wallH = Math.min(h * 1.6, h / perp);
+    const tex = hit === 2 ? tex2 : tex1;
+    const tx = Math.floor(hitX * 64) % 64;
+
+    ctx.drawImage(tex, tx, 0, 1, 64, i * stripW, (h - wallH) / 2 + bobY, stripW + 1, wallH);
+
+    const centerLight = 1 - Math.abs(i / rays - 0.5) * 1.1;
+    const flashBoost = player.flash > 0 ? 0.35 : 0;
+    const darkness = Math.min(0.96, Math.max(0.05, (perp / 12) - centerLight * 0.25 - flashBoost));
+    ctx.fillStyle = `rgba(5, 8, 7, ${darkness})`;
+    ctx.fillRect(i * stripW, (h - wallH) / 2 + bobY, stripW + 1, wallH);
+  }
+
+  const sprites = [
+    ...enemies.map(e => ({ ...e, kind: 'enemy' })),
+    ...pickups.map(p => ({ ...p, kind: p.type }))
+  ];
+  sprites.sort((a, b) => Math.hypot(player.x - b.x, player.y - b.y) - Math.hypot(player.x - a.x, player.y - a.y));
+
+  sprites.forEach(s => {
+    const dx = s.x - player.x, dy = s.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    let ang = Math.atan2(dy, dx) - player.dir;
+    while (ang < -Math.PI) ang += Math.PI * 2;
+    while (ang > Math.PI) ang -= Math.PI * 2;
+
+    if (Math.abs(ang) < fov * 0.7 && dist > 0.3 && dist < 14) {
+      const sx = (0.5 + ang / fov) * w;
+      const sz = Math.min(h, h / dist);
+      const rIdx = Math.floor(sx / stripW);
+
+      if (rIdx >= 0 && rIdx < rays && zBuf[rIdx] > dist) {
+        if (s.kind === 'enemy') {
+          ctx.fillStyle = s.hitFlash > 0 ? '#ffffff' : '#120606';
+          ctx.fillRect(sx - sz * 0.22, (h - sz * 0.85) / 2 + bobY, sz * 0.44, sz * 0.85);
+          ctx.fillStyle = '#ff1e1e';
+          ctx.fillRect(sx - sz * 0.1, (h - sz * 0.6) / 2 + bobY, sz * 0.06, sz * 0.04);
+          ctx.fillRect(sx + sz * 0.04, (h - sz * 0.6) / 2 + bobY, sz * 0.06, sz * 0.04);
+        } else {
+          ctx.fillStyle = s.kind === 'hp' ? '#ff3b3b' : '#ff9f1c';
+          ctx.fillRect(sx - sz * 0.12, h / 2 + sz * 0.25 + bobY, sz * 0.24, sz * 0.2);
+        }
+      }
+    }
+  });
+
+  const gx = w * 0.66 + Math.cos(player.bob * 0.5) * 10;
+  const gy = h - 150 + Math.abs(Math.sin(player.bob * 0.5)) * 10 + player.recoil;
+  if (player.flash > 0) {
+    ctx.fillStyle = 'rgba(255, 200, 50, 0.85)';
+    ctx.beginPath(); ctx.arc(gx - 25, gy - 15, 38, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#1b1f23';
+  ctx.beginPath(); ctx.moveTo(gx - 35, gy); ctx.lineTo(gx + 15, gy - 10); ctx.lineTo(gx + 95, gy + 160); ctx.lineTo(gx + 10, gy + 160); ctx.fill();
+  ctx.fillStyle = '#5c2d16';
+  ctx.fillRect(gx - 15, gy + 15, 36, 55);
 }
 
-document.getElementById('start-btn').addEventListener('click', () => {
-  initSound();
-  buildWorld();
+function loop() {
+  if (!running) return;
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function startEngine() {
+  initAudio();
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
   document.getElementById('menu').style.display = 'none';
   document.getElementById('hud').style.display = 'flex';
   document.getElementById('crosshair').style.display = 'block';
-  if ('ontouchstart' in window) document.getElementById('mob-ui').style.display = 'block';
-  else renderer.domElement.requestPointerLock();
-  gameActive = true;
+  if ('ontouchstart' in window) document.getElementById('mob-controls').style.display = 'block';
+  else if (canvas.requestPointerLock) canvas.requestPointerLock();
+  running = true;
   spawnWave(1);
-  animate();
-});
+  loop();
+}
 
-window.addEventListener('keydown', e => {
-  keys[e.code] = true;
-  if (e.code === 'KeyR') reload();
-  if (e.code === 'KeyF' && flashlight) flashlight.visible = !flashlight.visible;
-});
+window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyR') reload(); });
 window.addEventListener('keyup', e => keys[e.code] = false);
 window.addEventListener('mousedown', e => {
-  if (!gameActive) return;
-  if (document.pointerLockElement !== renderer.domElement && !('ontouchstart' in window)) {
-    renderer.domElement.requestPointerLock();
-  }
-  if (e.button === 0) isFiring = true;
+  if (!running) return;
+  if (document.pointerLockElement !== canvas && !('ontouchstart' in window) && canvas.requestPointerLock) canvas.requestPointerLock();
+  if (e.button === 0) firing = true;
 });
-window.addEventListener('mouseup', () => isFiring = false);
+window.addEventListener('mouseup', () => firing = false);
 window.addEventListener('mousemove', e => {
-  if (document.pointerLockElement === renderer.domElement && gameActive) {
-    yaw -= e.movementX * 0.0022;
-    pitch -= e.movementY * 0.0022;
-  }
+  if (document.pointerLockElement === canvas && running) player.dir += e.movementX * 0.0024;
 });
 
-// Мобильное управление
-const jz = document.getElementById('joy-zone'), js = document.getElementById('joy-stick');
+const jz = document.getElementById('joy'), js = document.getElementById('stick');
 jz.addEventListener('touchstart', e => { e.preventDefault(); joy.active = true; }, { passive: false });
 jz.addEventListener('touchmove', e => {
   e.preventDefault();
   const r = jz.getBoundingClientRect(), t = e.touches[0];
-  let dx = t.clientX - (r.left + 60), dy = t.clientY - (r.top + 60);
-  const dist = Math.min(40, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx);
-  joy.x = (Math.cos(ang) * dist) / 40; joy.y = (Math.sin(ang) * dist) / 40;
-  js.style.transform = `translate(${joy.x * 35}px, ${joy.y * 35}px)`;
+  let dx = t.clientX - (r.left + 57), dy = t.clientY - (r.top + 57);
+  const d = Math.min(38, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
+  joy.dx = (Math.cos(a) * d) / 38; joy.dy = (Math.sin(a) * d) / 38;
+  js.style.transform = `translate(${joy.dx * 32}px, ${joy.dy * 32}px)`;
 }, { passive: false });
-jz.addEventListener('touchend', () => { joy.active = false; joy.x = 0; joy.y = 0; js.style.transform = 'translate(0,0)'; });
+jz.addEventListener('touchend', () => { joy.active = false; joy.dx = 0; joy.dy = 0; js.style.transform = 'translate(0,0)'; });
 
 const fb = document.getElementById('fire-btn');
-fb.addEventListener('touchstart', e => { e.preventDefault(); isFiring = true; }, { passive: false });
-fb.addEventListener('touchend', () => isFiring = false);
+fb.addEventListener('touchstart', e => { e.preventDefault(); firing = true; }, { passive: false });
+fb.addEventListener('touchend', () => firing = false);
 
-window.addEventListener('touchstart', e => {
-  if (e.target.tagName === 'CANVAS') touchLook = e.touches[0].clientX;
-});
-window.addEventListener('touchmove', e => {
-  if (e.target.tagName === 'CANVAS' && touchLook !== null) {
-    yaw -= (e.touches[0].clientX - touchLook) * 0.005;
-    touchLook = e.touches[0].clientX;
+canvas.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+canvas.addEventListener('touchmove', e => {
+  if (touchX !== null && running) {
+    player.dir += (e.touches[0].clientX - touchX) * 0.0055;
+    touchX = e.touches[0].clientX;
   }
 });
-window.addEventListener('touchend', () => touchLook = null);
-window.addEventListener('resize', () => {
-  if (camera && renderer) {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  }
-});
+canvas.addEventListener('touchend', () => touchX = null);
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
 </script>
 </body>
 </html>
