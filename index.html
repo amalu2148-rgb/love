@@ -1,56 +1,371 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Важное сообщение</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:#0b0b0b;color:#fff;height:100vh;width:100vw;overflow:hidden;font-family:'Courier New',monospace;display:flex;justify-content:center;align-items:center}
-#bait{text-align:center;z-index:100}
-.btn{padding:20px 42px;font-size:20px;font-weight:bold;color:#fff;background:linear-gradient(135deg,#2b5876,#4e4376);border:2px solid #7f8fa6;border-radius:12px;cursor:pointer;box-shadow:0 0 25px rgba(78,67,118,.6)}
-.btn:active{transform:scale(.95)}
-#lock{display:none;position:fixed;inset:0;background:#380000;flex-direction:column;justify-content:center;align-items:center;padding:15px;animation:bg .8s infinite alternate}
-@keyframes bg{0%{background:#2b0000}100%{background:#5c0000}}
-.box{width:100%;max-width:520px;background:#111;border:3px solid #ff1e1e;box-shadow:0 0 40px rgba(255,0,0,.85);z-index:20}
-.hdr{background:#c00;color:#fff;padding:10px 14px;font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
-.bdy{padding:20px;display:flex;flex-direction:column;gap:14px}
-.ttl{color:#ff2a2a;font-size:19px;font-weight:bold;text-align:center;animation:bl .5s infinite}
-@keyframes bl{50%{opacity:.3}}
-.con{background:#050505;border:1px solid #444;padding:12px;min-height:95px;font-size:13px;color:#00ff41;line-height:1.5;white-space:pre-line}
-.tmr{display:flex;justify-content:space-between;align-items:center;background:#1d0505;border:1px solid #ff1e1e;padding:10px 14px;font-size:15px}
-.dig{color:#ff2a2a;font-size:22px;font-weight:bold}
-.inp{display:flex;gap:8px}
-input{flex:1;padding:10px;background:#000;border:1px solid #ff1e1e;color:#fff;font-family:inherit;font-size:14px;outline:none;user-select:text}
-.ubtn{padding:10px 16px;background:#c00;color:#fff;border:none;font-weight:bold;font-family:inherit;cursor:pointer}
-.st{font-size:12px;color:#ff6b6b;min-height:16px;text-align:center}
-.pop{position:fixed;background:#c0c0c0;color:#000;border:2px outset #fff;width:230px;font-family:Tahoma,sans-serif;font-size:12px;box-shadow:4px 4px 10px rgba(0,0,0,.8);z-index:15;animation:sh .2s infinite}
-.pt{background:#000080;color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between}
-.pc{padding:10px;display:flex;align-items:center;gap:8px}
-.ic{background:#f00;color:#fff;font-weight:bold;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-@keyframes sh{0%{transform:translate(0,0)}25%{transform:translate(-2px,2px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-2px,-2px)}100%{transform:translate(0,0)}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тест на реакцию</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #111111;
+            color: #ffffff;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #start-box {
+            text-align: center;
+            padding: 20px;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: #00d2ff;
+        }
+
+        p {
+            font-size: 14px;
+            color: #cccccc;
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
+
+        .start-btn {
+            padding: 16px 36px;
+            font-size: 18px;
+            font-weight: bold;
+            background: #00d2ff;
+            color: #000000;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+        }
+
+        #game-area {
+            display: none;
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            touch-action: none;
+        }
+
+        #lvl-badge {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #scare-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            animation: flashBg 0.08s infinite;
+        }
+
+        @keyframes flashBg {
+            0% { background-color: #000000; }
+            50% { background-color: #ffffff; }
+            100% { background-color: #990000; }
+        }
+
+        #scare-face {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: zoomShake 0.06s infinite;
+        }
+
+        @keyframes zoomShake {
+            0% { transform: scale(1.05) translate(-6px, 4px); }
+            50% { transform: scale(1.15) translate(6px, -6px); }
+            100% { transform: scale(1.08) translate(-4px, -4px); }
+        }
+    </style>
 </head>
 <body>
-<div id="bait"><button class="btn" onclick="go()">Нажми сюда</button></div>
-<div id="lock">
-<div class="box">
-<div class="hdr"><span>⚠️ SYSTEM_LOCKER_v4.2.exe</span><span>[CRITICAL]</span></div>
-<div class="bdy">
-<div class="ttl">ДОСТУП К УСТРОЙСТВУ ЗАБЛОКИРОВАН</div>
-<div class="con" id="c">> Инициализация блокировки...</div>
-<div class="tmr"><span>До очистки памяти:</span><span class="dig" id="t">04:59</span></div>
-<div class="inp"><input id="p" placeholder="Код разблокировки..."><button class="ubtn" onclick="chk()">ВВОД</button></div>
-<div class="st" id="s"></div>
-</div></div></div>
-<script>
-const sl=["> [1/5] Несанкционированный вход...\n> Блокировка кнопок: ВЫПОЛНЕНО\n> Диспетчер задач: ОТКЛЮЧЕН","> [2/5] Сканирование галереи и чатов...\n> Найдено архивов: 48\n> Отправка на внешний сервер...","> [3/5] Шифрование System32...\n> Прогресс: [███████░░░] 74%\n> Не выключайте устройство!","> [4/5] Запись в сектор MBR...\n> ОШИБКА 0x000000F4\n> Откат системы отклонен.","> [5/5] СИСТЕМА ПЕРЕХВАЧЕНА.\n> Для отмены введите код.\n> (Это пранк — просто закрой вкладку 😄)"];
-const er=["Ошибка сектора 0x80070005","Файл explorer.exe поврежден!","Потеряна связь с ядром ОС","Обнаружен Trojan.Winlock","Доступ запрещен системой"];
-let ac=null;
-function bp(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,ac.currentTime);o.frequency.linearRampToValueAtTime(280,ac.currentTime+.25);g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
-function go(){const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen();document.getElementById('bait').style.display='none';document.getElementById('lock').style.display='flex';bp();let i=0,cb=document.getElementById('c');cb.innerText=sl[0];setInterval(()=>{i=(i+1)%sl.length;cb.innerText=sl[i];bp()},2800);let pc=0,pi=setInterval(()=>{if(pc>=10){clearInterval(pi);return}sp();pc++},900);let sec=299,te=document.getElementById('t');setInterval(()=>{if(sec>0)sec--;te.innerText=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')},1000)}
-function sp(){const d=document.createElement('div');d.className='pop';d.style.left=Math.floor(Math.random()*Math.max(10,window.innerWidth-240))+'px';d.style.top=Math.floor(Math.random()*Math.max(10,window.innerHeight-90))+'px';d.innerHTML='<div class="pt"><span>Windows Error</span><span>✕</span></div><div class="pc"><div class="ic">!</div><div>'+er[Math.floor(Math.random()*er.length)]+'</div></div>';document.body.appendChild(d)}
-function chk(){const v=document.getElementById('p').value.trim(),s=document.getElementById('s');if(v==='1234'||v.toLowerCase()==='пранк'){s.style.color='#2ed573';s.innerText='КОД ПРИНЯТ! Разблокировка...';setTimeout(()=>location.reload(),1200)}else{bp();s.style.color='#ff4757';s.innerText='НЕВЕРНЫЙ КОД! Время ускорено...'}}
-</script>
+    <div id="start-box">
+        <h1>ТЕСТ НА ТОЧНОСТЬ</h1>
+        <p>Доведи синюю точку до красного финиша, не задевая чёрные стены. Пройди все 3 уровня!</p>
+        <button class="start-btn" onclick="startGame()">НАЧАТЬ ИГРУ</button>
+    </div>
+
+    <div id="game-area">
+        <div id="lvl-badge">Уровень 1 / 3</div>
+        <canvas id="mazeCanvas"></canvas>
+    </div>
+
+    <div id="scare-screen">
+        <canvas id="faceCanvas"></canvas>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        let level = 1;
+        let dragging = false;
+        let scared = false;
+        let player = { x: 0, y: 0, r: 10 };
+        let goal = { x: 0, y: 0, w: 40, h: 40 };
+        let walls = [];
+
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function triggerScream() {
+            if (scared) return;
+            scared = true;
+
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                // Резкий многослойный крик + сирена
+                [650, 920, 1280, 1750].forEach(freq => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.linearRampToValueAtTime(freq * 1.4, now + 0.15);
+                    osc.frequency.linearRampToValueAtTime(freq * 0.7, now + 1.8);
+                    gain.gain.setValueAtTime(0.35, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 2.0);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 2.0);
+                });
+            } catch (e) {}
+
+            document.getElementById('game-area').style.display = 'none';
+            const scareDiv = document.getElementById('scare-screen');
+            scareDiv.style.display = 'flex';
+            drawMonsterFace();
+        }
+
+        function drawMonsterFace() {
+            const fc = document.getElementById('faceCanvas');
+            const fctx = fc.getContext('2d');
+            fc.width = window.innerWidth;
+            fc.height = window.innerHeight;
+
+            // Если ты загрузил своё фото scare.jpg на GitHub — покажет его, иначе нарисует скример
+            const img = new Image();
+            img.src = 'scare.jpg';
+            img.onload = () => {
+                fc.id = 'scare-face';
+                fctx.drawImage(img, 0, 0, fc.width, fc.height);
+            };
+            img.onerror = () => {
+                fc.id = 'scare-face';
+                const cx = fc.width / 2;
+                const cy = fc.height / 2;
+                const s = Math.min(fc.width, fc.height) * 0.45;
+
+                // Бледный череп/лицо
+                fctx.fillStyle = '#e5e5e5';
+                fctx.beginPath();
+                fctx.ellipse(cx, cy, s * 0.75, s * 0.95, 0, 0, Math.PI * 2);
+                fctx.fill();
+
+                // Черные провалы глаз
+                fctx.fillStyle = '#000000';
+                fctx.beginPath();
+                fctx.ellipse(cx - s * 0.32, cy - s * 0.2, s * 0.22, s * 0.28, -0.2, 0, Math.PI * 2);
+                fctx.ellipse(cx + s * 0.32, cy - s * 0.2, s * 0.22, s * 0.28, 0.2, 0, Math.PI * 2);
+                fctx.fill();
+
+                // Красные зрачки
+                fctx.fillStyle = '#ff0000';
+                fctx.beginPath();
+                fctx.arc(cx - s * 0.32, cy - s * 0.2, s * 0.06, 0, Math.PI * 2);
+                fctx.arc(cx + s * 0.32, cy - s * 0.2, s * 0.06, 0, Math.PI * 2);
+                fctx.fill();
+
+                // Огромный кричащий рот
+                fctx.fillStyle = '#1a0000';
+                fctx.beginPath();
+                fctx.ellipse(cx, cy + s * 0.38, s * 0.32, s * 0.42, 0, 0, Math.PI * 2);
+                fctx.fill();
+
+                // Острые зубы
+                fctx.fillStyle = '#ffffff';
+                for (let i = -3; i <= 3; i++) {
+                    fctx.beginPath();
+                    fctx.moveTo(cx + i * s * 0.08 - 8, cy + s * 0.02);
+                    fctx.lineTo(cx + i * s * 0.08 + 8, cy + s * 0.02);
+                    fctx.lineTo(cx + i * s * 0.08, cy + s * 0.16);
+                    fctx.fill();
+                }
+            };
+        }
+
+        function startGame() {
+            initAudio();
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+            document.getElementById('start-box').style.display = 'none';
+            document.getElementById('game-area').style.display = 'block';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            setupLevel(1);
+            loop();
+        }
+
+        function setupLevel(lvl) {
+            level = lvl;
+            dragging = false;
+            document.getElementById('lvl-badge').innerText = `Уровень ${lvl} / 3`;
+            const w = canvas.width;
+            const h = canvas.height;
+            walls = [];
+
+            if (lvl === 1) {
+                player = { x: w * 0.5, y: h * 0.85, r: 14 };
+                goal = { x: w * 0.5 - 30, y: h * 0.1, w: 60, h: 45 };
+                walls.push({ x: 0, y: 0, w: w * 0.35, h: h });
+                walls.push({ x: w * 0.65, y: 0, w: w * 0.35, h: h });
+            } else if (lvl === 2) {
+                player = { x: w * 0.2, y: h * 0.85, r: 12 };
+                goal = { x: w * 0.8 - 25, y: h * 0.1, w: 50, h: 40 };
+                walls.push({ x: 0, y: 0, w: w, h: h * 0.08 });
+                walls.push({ x: 0, y: h * 0.92, w: w, h: h * 0.08 });
+                walls.push({ x: w * 0.35, y: h * 0.35, w: w * 0.65, h: h * 0.65 });
+                walls.push({ x: 0, y: 0, w: w * 0.65, h: h * 0.22 });
+            } else if (lvl === 3) {
+                player = { x: w * 0.5, y: h * 0.88, r: 9 };
+                goal = { x: w * 0.5 - 20, y: h * 0.08, w: 40, h: 35 };
+                // Узкий коридор, где невозможно не задеть или не дойти до триггера
+                walls.push({ x: 0, y: h * 0.5, w: w * 0.44, h: h * 0.5 });
+                walls.push({ x: w * 0.56, y: h * 0.5, w: w * 0.44, h: h * 0.5 });
+                walls.push({ x: 0, y: 0, w: w * 0.47, h: h * 0.5 });
+                walls.push({ x: w * 0.53, y: 0, w: w * 0.47, h: h * 0.5 });
+            }
+        }
+
+        function handleMove(clientX, clientY) {
+            if (!dragging || scared) return;
+            player.x = clientX;
+            player.y = clientY;
+
+            // На 3 уровне скример срабатывает на полпути в узком горлышке
+            if (level === 3 && player.y < canvas.height * 0.42) {
+                triggerScream();
+                return;
+            }
+
+            // Проверка касания стен
+            for (let b of walls) {
+                if (player.x + player.r > b.x && player.x - player.r < b.x + b.w &&
+                    player.y + player.r > b.y && player.y - player.r < b.y + b.h) {
+                    if (level === 3) {
+                        triggerScream();
+                    } else {
+                        setupLevel(level);
+                    }
+                    return;
+                }
+            }
+
+            // Проверка финиша
+            if (player.x > goal.x && player.x < goal.x + goal.w &&
+                player.y > goal.y && player.y < goal.y + goal.h) {
+                if (level < 3) {
+                    setupLevel(level + 1);
+                } else {
+                    triggerScream();
+                }
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (Math.hypot(e.clientX - player.x, e.clientY - player.y) < 35) dragging = true;
+        });
+        canvas.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => dragging = false);
+
+        canvas.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            if (Math.hypot(t.clientX - player.x, t.clientY - player.y) < 45) dragging = true;
+        });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const t = e.touches[0];
+            handleMove(t.clientX, t.clientY);
+        }, { passive: false });
+        window.addEventListener('touchend', () => dragging = false);
+
+        function loop() {
+            if (scared) return;
+            ctx.fillStyle = '#1e272e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Стены
+            ctx.fillStyle = '#000000';
+            for (let b of walls) {
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+            }
+
+            // Финиш
+            ctx.fillStyle = '#ff2a55';
+            ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+
+            // Игрок (синяя точка)
+            ctx.fillStyle = '#00d2ff';
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (!dragging) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Зажми точку и веди!', player.x, player.y + 30);
+            }
+
+            requestAnimationFrame(loop);
+        }
+    </script>
 </body>
 </html>
