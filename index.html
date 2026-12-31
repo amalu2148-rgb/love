@@ -2,271 +2,55 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Секретное сообщение для Юли</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Важное сообщение</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background-color: #020204; color: #ffffff; height: 100vh; width: 100vw; overflow: hidden; display: flex; justify-content: center; align-items: center; font-family: 'Courier New', Courier, monospace; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-#intro-screen { width: 90%; max-width: 420px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; transition: opacity 0.6s ease, transform 0.6s ease; z-index: 10; }
-.sys-line { font-size: 14px; color: #b0b0b0; }
-.sys-tag { color: #ff4757; }
-.status-ready { color: #2ed573; font-weight: bold; text-shadow: 0 0 8px rgba(46, 213, 115, 0.6); }
-.prompt-line { margin-top: 10px; font-size: 15px; font-style: italic; font-weight: bold; color: #ffffff; }
-.secret-btn { margin-top: 8px; width: 100%; padding: 16px 20px; background: linear-gradient(135deg, #6b1525, #9b111e); border: 1.5px solid #ff2a55; border-radius: 8px; color: #ffffff; font-family: 'Courier New', Courier, monospace; font-size: 15px; font-weight: bold; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 20px rgba(255, 42, 85, 0.5); animation: pulseBtn 2s infinite; }
-@keyframes pulseBtn { 0%, 100% { box-shadow: 0 0 15px rgba(255, 42, 85, 0.4); } 50% { box-shadow: 0 0 32px rgba(255, 42, 85, 0.9); } }
-.secret-btn:active { transform: scale(0.96); }
-.hint-line { margin-top: 6px; font-size: 13px; color: #888888; }
-#heart-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #1d030b 0%, #020204 75%); }
-canvas { display: block; width: 100%; height: 100%; }
-#typewriter-box { position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%); padding: 9px 24px; background: rgba(255, 42, 85, 0.12); border: 1px solid rgba(255, 42, 85, 0.45); border-radius: 20px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 17px; font-weight: bold; letter-spacing: 3px; color: #ffffff; text-shadow: 0 0 12px #ff2a55; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; z-index: 15; }
-.cursor { display: inline-block; width: 2px; height: 17px; background-color: #ff2a55; margin-left: 4px; vertical-align: middle; animation: blink 0.8s infinite; }
-@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-#signature { position: fixed; bottom: 14px; left: 16px; font-size: 12px; color: rgba(255, 255, 255, 0.45); letter-spacing: 0.5px; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; z-index: 15; }
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#0b0b0b;color:#fff;height:100vh;width:100vw;overflow:hidden;font-family:'Courier New',monospace;display:flex;justify-content:center;align-items:center}
+#bait{text-align:center;z-index:100}
+.btn{padding:20px 42px;font-size:20px;font-weight:bold;color:#fff;background:linear-gradient(135deg,#2b5876,#4e4376);border:2px solid #7f8fa6;border-radius:12px;cursor:pointer;box-shadow:0 0 25px rgba(78,67,118,.6)}
+.btn:active{transform:scale(.95)}
+#lock{display:none;position:fixed;inset:0;background:#380000;flex-direction:column;justify-content:center;align-items:center;padding:15px;animation:bg .8s infinite alternate}
+@keyframes bg{0%{background:#2b0000}100%{background:#5c0000}}
+.box{width:100%;max-width:520px;background:#111;border:3px solid #ff1e1e;box-shadow:0 0 40px rgba(255,0,0,.85);z-index:20}
+.hdr{background:#c00;color:#fff;padding:10px 14px;font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
+.bdy{padding:20px;display:flex;flex-direction:column;gap:14px}
+.ttl{color:#ff2a2a;font-size:19px;font-weight:bold;text-align:center;animation:bl .5s infinite}
+@keyframes bl{50%{opacity:.3}}
+.con{background:#050505;border:1px solid #444;padding:12px;min-height:95px;font-size:13px;color:#00ff41;line-height:1.5;white-space:pre-line}
+.tmr{display:flex;justify-content:space-between;align-items:center;background:#1d0505;border:1px solid #ff1e1e;padding:10px 14px;font-size:15px}
+.dig{color:#ff2a2a;font-size:22px;font-weight:bold}
+.inp{display:flex;gap:8px}
+input{flex:1;padding:10px;background:#000;border:1px solid #ff1e1e;color:#fff;font-family:inherit;font-size:14px;outline:none;user-select:text}
+.ubtn{padding:10px 16px;background:#c00;color:#fff;border:none;font-weight:bold;font-family:inherit;cursor:pointer}
+.st{font-size:12px;color:#ff6b6b;min-height:16px;text-align:center}
+.pop{position:fixed;background:#c0c0c0;color:#000;border:2px outset #fff;width:230px;font-family:Tahoma,sans-serif;font-size:12px;box-shadow:4px 4px 10px rgba(0,0,0,.8);z-index:15;animation:sh .2s infinite}
+.pt{background:#000080;color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between}
+.pc{padding:10px;display:flex;align-items:center;gap:8px}
+.ic{background:#f00;color:#fff;font-weight:bold;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+@keyframes sh{0%{transform:translate(0,0)}25%{transform:translate(-2px,2px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-2px,-2px)}100%{transform:translate(0,0)}}
 </style>
 </head>
-<body onclick="handleInteraction(event)" ontouchstart="handleInteraction(event)">
-<audio id="bg-music" src="./music.mp3" preload="auto" playsinline></audio>
-<div id="intro-screen">
-<div class="sys-line"><span class="sys-tag">[system]</span> Initializing heart_for_Yulia.v3...</div>
-<div class="sys-line"><span class="sys-tag">[status]</span> <span class="status-ready">READY</span></div>
-<div class="prompt-line">&gt; Секретное сообщение для Юли, открой его</div>
-<div class="secret-btn">🔒 ОТКРЫТЬ ДЛЯ ЮЛИ</div>
-<div class="hint-line">(или просто нажми в любом месте)</div>
-</div>
-<div id="heart-screen"><canvas id="heartCanvas"></canvas></div>
-<div id="typewriter-box"><span id="typed-text"></span><span class="cursor"></span></div>
-<div id="signature">от Давидика</div>
-
+<body>
+<div id="bait"><button class="btn" onclick="go()">Нажми сюда</button></div>
+<div id="lock">
+<div class="box">
+<div class="hdr"><span>⚠️ SYSTEM_LOCKER_v4.2.exe</span><span>[CRITICAL]</span></div>
+<div class="bdy">
+<div class="ttl">ДОСТУП К УСТРОЙСТВУ ЗАБЛОКИРОВАН</div>
+<div class="con" id="c">> Инициализация блокировки...</div>
+<div class="tmr"><span>До очистки памяти:</span><span class="dig" id="t">04:59</span></div>
+<div class="inp"><input id="p" placeholder="Код разблокировки..."><button class="ubtn" onclick="chk()">ВВОД</button></div>
+<div class="st" id="s"></div>
+</div></div></div>
 <script>
-let started = false;
-const startSeconds = 33;
-let sparks = [];
-let shockwaves = [];
-let stars = [];
-let typingStarted = false;
-const songPhrases = ["дам потрогать картинки", "на теле моём", "привела домой", "Бася приезжай", "будем в топле", "сварю макарон", "покушаем вместе", "сиять наш дом", "будь вежлива", "будь послушна", "меня послушай", "не будет скучно", "я тебе обещаю", "зови меня слон", "я такой тихий", "по телу мурашки", "фразы цитируют", "фонарь погас", "двери закрыты", "он её любит"];
-const colors = ["#ff2a55", "#ff0a37", "#ff4d6d", "#ff758f", "#ffffff", "#d90429"];
-function handleInteraction(e) {
-const x = e.touches ? e.touches[0].clientX : e.clientX;
-const y = e.touches ? e.touches[0].clientY : e.clientY;
-if (!started) { startExperience(); } else { createHeartBurst(x, y, 16); }
-}
-function createHeartBurst(x, y, count) {
-for (let i = 0; i < count; i++) {
-const angle = Math.random() * Math.PI * 2;
-const speed = 1.8 + Math.random() * 4.2;
-sparks.push({ x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1, size: 5 + Math.random() * 5, alpha: 1, color: Math.random() > 0.35 ? "#ff2a55" : "#ff8fa3" });
-}
-}
-function drawMiniHeart(ctx, x, y, size) {
-ctx.beginPath();
-ctx.moveTo(x, y + size / 4);
-ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + size / 4);
-ctx.bezierCurveTo(x - size / 2, y + size / 2, x, y + size * 0.75, x, y + size);
-ctx.bezierCurveTo(x, y + size * 0.75, x + size / 2, y + size / 2, x + size / 2, y + size / 4);
-ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + size / 4);
-ctx.fill();
-}
-function startTypewriter() {
-if (typingStarted) return;
-typingStarted = true;
-const box = document.getElementById('typewriter-box');
-const target = document.getElementById('typed-text');
-const word = "мур";
-box.style.opacity = '1';
-let idx = 0;
-const timer = setInterval(function() {
-if (idx < word.length) {
-target.textContent += word[idx];
-idx++;
-} else { clearInterval(timer); }
-}, 320);
-}
-function startExperience() {
-started = true;
-const audio = document.getElementById('bg-music');
-audio.volume = 1.0;
-const playPromise = audio.play();
-if (playPromise !== undefined) {
-playPromise.then(function() {
-audio.currentTime = startSeconds;
-}).catch(function(err) { console.log("Audio error:", err); });
-} else {
-audio.currentTime = startSeconds;
-}
-audio.addEventListener('ended', function() {
-audio.currentTime = startSeconds;
-audio.play();
-});
-const intro = document.getElementById('intro-screen');
-intro.style.opacity = '0';
-intro.style.transform = 'scale(1.05)';
-setTimeout(function() {
-intro.style.display = 'none';
-document.getElementById('heart-screen').style.display = 'block';
-document.getElementById('signature').style.opacity = '1';
-initHeartAnimation();
-}, 500);
-}
-function initHeartAnimation() {
-const canvas = document.getElementById('heartCanvas');
-const ctx = canvas.getContext('2d');
-let w = window.innerWidth;
-let h = window.innerHeight;
-canvas.width = w;
-canvas.height = h;
-const isMobile = w < 650;
-const centerX = w / 2;
-const centerY = h / 2 - (isMobile ? 15 : 5);
-const scale = isMobile ? (w * 0.43) : Math.min(w * 0.30, h * 0.37);
-function isInsideHeart(px, py) {
-const x = (px - centerX) / scale;
-const y = -(py - centerY) / scale;
-const yMod = y - 0.72 * Math.pow(Math.abs(x), 0.65);
-return (x * x + yMod * yMod) <= 0.85;
-}
-const stepY = isMobile ? 11 : 17;
-const stepX = isMobile ? 54 : 88;
-const fontSize = isMobile ? 7.5 : 10.5;
-const borderWords = [];
-const innerWords = [];
-let phraseIdx = 0;
-const minY = centerY - scale * 1.4;
-const maxY = centerY + scale * 1.3;
-const minX = centerX - scale * 1.2;
-const maxX = centerX + scale * 1.2;
-let rowIndex = 0;
-for (let y = minY; y <= maxY; y += stepY) {
-const rowPoints = [];
-const shiftX = (rowIndex % 2) * (stepX * 0.5);
-for (let x = minX; x <= maxX; x += stepX) {
-const px = x + shiftX;
-if (isInsideHeart(px, y)) { rowPoints.push({ x: px, y: y }); }
-}
-rowPoints.forEach(function(pt, idx) {
-const isEdge = (idx === 0 || idx === rowPoints.length - 1 || !isInsideHeart(pt.x, pt.y - stepY) || !isInsideHeart(pt.x, pt.y + stepY));
-const item = { baseX: pt.x, baseY: pt.y, text: songPhrases[phraseIdx % songPhrases.length], color: isEdge ? "#ff2a55" : colors[phraseIdx % colors.length], isEdge: isEdge, alpha: 0 };
-phraseIdx++;
-if (isEdge) { borderWords.push(item); } else { innerWords.push(item); }
-});
-rowIndex++;
-}
-borderWords.sort(function(a, b) { return Math.atan2(a.baseY - centerY, a.baseX - centerX) - Math.atan2(b.baseY - centerY, b.baseX - centerX); });
-innerWords.sort(function() { return Math.random() - 0.5; });
-const allWords = borderWords.concat(innerWords);
-let visibleCount = 0;
-let titleAlpha = 0;
-let lastWaveTime = 0;
-const dust = [];
-for (let d = 0; d < 50; d++) {
-dust.push({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 2, speedY: -0.3 - Math.random() * 0.7, drift: (Math.random() - 0.5) * 0.4, alpha: 0.2 + Math.random() * 0.6 });
-}
-let time = 0;
-function animate() {
-time += 0.045;
-ctx.clearRect(0, 0, w, h);
-const beat = Math.pow(Math.sin(time), 8) * 0.055 + Math.pow(Math.sin(time - 0.45), 12) * 0.03;
-const pulseScale = 1 + beat;
-if (beat > 0.05 && Date.now() - lastWaveTime > 650) {
-shockwaves.push({ r: scale * 0.5, alpha: 0.5 });
-lastWaveTime = Date.now();
-}
-if (Math.random() < 0.015) {
-stars.push({ x: Math.random() * w, y: -10, vx: -3 - Math.random() * 4, vy: 4 + Math.random() * 5, alpha: 0.9 });
-}
-for (let st = stars.length - 1; st >= 0; st--) {
-const s = stars[st];
-s.x += s.vx; s.y += s.vy; s.alpha -= 0.018;
-if (s.alpha <= 0) { stars.splice(st, 1); continue; }
-ctx.save();
-ctx.strokeStyle = "rgba(255, 180, 200, " + s.alpha + ")";
-ctx.lineWidth = 1.5;
-ctx.beginPath();
-ctx.moveTo(s.x, s.y);
-ctx.lineTo(s.x - s.vx * 4, s.y - s.vy * 4);
-ctx.stroke();
-ctx.restore();
-}
-const glow = ctx.createRadialGradient(centerX, centerY, 10, centerX, centerY, scale * 1.55 * pulseScale);
-glow.addColorStop(0, "rgba(255, 42, 85, " + (0.20 + beat * 1.8) + ")");
-glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-ctx.fillStyle = glow;
-ctx.fillRect(0, 0, w, h);
-for (let sw = shockwaves.length - 1; sw >= 0; sw--) {
-const wave = shockwaves[sw];
-wave.r += 2.8;
-wave.alpha -= 0.01;
-if (wave.alpha <= 0) { shockwaves.splice(sw, 1); continue; }
-ctx.save();
-ctx.beginPath();
-ctx.arc(centerX, centerY, wave.r, 0, Math.PI * 2);
-ctx.strokeStyle = "rgba(255, 42, 85, " + wave.alpha + ")";
-ctx.lineWidth = 1.5;
-ctx.stroke();
-ctx.restore();
-}
-dust.forEach(function(p) {
-p.y += p.speedY; p.x += p.drift;
-if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-ctx.beginPath();
-ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-ctx.fillStyle = "rgba(255, 70, 105, " + p.alpha + ")";
-ctx.fill();
-});
-ctx.save();
-ctx.translate(centerX, centerY);
-ctx.scale(pulseScale, pulseScale);
-ctx.translate(-centerX, -centerY);
-ctx.font = "bold " + fontSize + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-ctx.textAlign = "center";
-ctx.textBaseline = "middle";
-if (visibleCount < allWords.length) { visibleCount += 0.75; }
-const limit = Math.min(Math.floor(visibleCount), allWords.length);
-for (let i = 0; i < limit; i++) {
-const item = allWords[i];
-if (item.alpha < 1) item.alpha += 0.035;
-ctx.globalAlpha = item.alpha;
-if (item.isEdge) { ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 12 + beat * 140; } else { ctx.shadowBlur = 0; }
-ctx.fillStyle = item.color;
-ctx.fillText(item.text, item.baseX, item.baseY);
-}
-if (visibleCount >= allWords.length * 0.85) {
-if (titleAlpha < 1) titleAlpha += 0.015;
-if (titleAlpha > 0.6) startTypewriter();
-ctx.save();
-ctx.globalAlpha = titleAlpha;
-const textBg = ctx.createRadialGradient(centerX, centerY - scale * 0.12, 5, centerX, centerY - scale * 0.12, isMobile ? 75 : 120);
-textBg.addColorStop(0, "rgba(2, 2, 4, 0.90)");
-textBg.addColorStop(1, "rgba(2, 2, 4, 0)");
-ctx.fillStyle = textBg;
-ctx.beginPath();
-ctx.arc(centerX, centerY - scale * 0.12, isMobile ? 75 : 120, 0, Math.PI * 2);
-ctx.fill();
-const titleSize = isMobile ? 26 : 38;
-ctx.font = "900 " + titleSize + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-ctx.shadowColor = "#ff2a55";
-ctx.shadowBlur = 24 + beat * 160;
-ctx.fillStyle = "#ffffff";
-ctx.fillText("Для Юли", centerX, centerY - scale * 0.12);
-ctx.restore();
-}
-ctx.restore();
-for (let i = sparks.length - 1; i >= 0; i--) {
-const s = sparks[i];
-s.x += s.vx; s.y += s.vy; s.vy += 0.06; s.alpha -= 0.022;
-if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
-ctx.save();
-ctx.globalAlpha = s.alpha;
-ctx.shadowColor = s.color;
-ctx.shadowBlur = 10;
-ctx.fillStyle = s.color;
-drawMiniHeart(ctx, s.x, s.y, s.size);
-ctx.restore();
-}
-requestAnimationFrame(animate);
-}
-animate();
-}
+const sl=["> [1/5] Несанкционированный вход...\n> Блокировка кнопок: ВЫПОЛНЕНО\n> Диспетчер задач: ОТКЛЮЧЕН","> [2/5] Сканирование галереи и чатов...\n> Найдено архивов: 48\n> Отправка на внешний сервер...","> [3/5] Шифрование System32...\n> Прогресс: [███████░░░] 74%\n> Не выключайте устройство!","> [4/5] Запись в сектор MBR...\n> ОШИБКА 0x000000F4\n> Откат системы отклонен.","> [5/5] СИСТЕМА ПЕРЕХВАЧЕНА.\n> Для отмены введите код.\n> (Это пранк — просто закрой вкладку 😄)"];
+const er=["Ошибка сектора 0x80070005","Файл explorer.exe поврежден!","Потеряна связь с ядром ОС","Обнаружен Trojan.Winlock","Доступ запрещен системой"];
+let ac=null;
+function bp(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,ac.currentTime);o.frequency.linearRampToValueAtTime(280,ac.currentTime+.25);g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+function go(){const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen();document.getElementById('bait').style.display='none';document.getElementById('lock').style.display='flex';bp();let i=0,cb=document.getElementById('c');cb.innerText=sl[0];setInterval(()=>{i=(i+1)%sl.length;cb.innerText=sl[i];bp()},2800);let pc=0,pi=setInterval(()=>{if(pc>=10){clearInterval(pi);return}sp();pc++},900);let sec=299,te=document.getElementById('t');setInterval(()=>{if(sec>0)sec--;te.innerText=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')},1000)}
+function sp(){const d=document.createElement('div');d.className='pop';d.style.left=Math.floor(Math.random()*Math.max(10,window.innerWidth-240))+'px';d.style.top=Math.floor(Math.random()*Math.max(10,window.innerHeight-90))+'px';d.innerHTML='<div class="pt"><span>Windows Error</span><span>✕</span></div><div class="pc"><div class="ic">!</div><div>'+er[Math.floor(Math.random()*er.length)]+'</div></div>';document.body.appendChild(d)}
+function chk(){const v=document.getElementById('p').value.trim(),s=document.getElementById('s');if(v==='1234'||v.toLowerCase()==='пранк'){s.style.color='#2ed573';s.innerText='КОД ПРИНЯТ! Разблокировка...';setTimeout(()=>location.reload(),1200)}else{bp();s.style.color='#ff4757';s.innerText='НЕВЕРНЫЙ КОД! Время ускорено...'}}
 </script>
 </body>
 </html>
