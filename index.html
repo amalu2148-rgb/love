@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Тест на реакцию</title>
+    <title>Тест на точность</title>
     <style>
         * {
             box-sizing: border-box;
@@ -59,9 +59,8 @@
 
         #game-area {
             display: none;
-            position: relative;
-            width: 100vw;
-            height: 100vh;
+            position: fixed;
+            inset: 0;
             background: #000000;
             touch-action: none;
         }
@@ -84,6 +83,7 @@
             display: block;
             width: 100%;
             height: 100%;
+            cursor: pointer;
         }
 
         #scare-screen {
@@ -161,7 +161,6 @@
             try {
                 initAudio();
                 const now = audioCtx.currentTime;
-                // Резкий многослойный крик + сирена
                 [650, 920, 1280, 1750].forEach(freq => {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
@@ -190,7 +189,6 @@
             fc.width = window.innerWidth;
             fc.height = window.innerHeight;
 
-            // Если ты загрузил своё фото scare.jpg на GitHub — покажет его, иначе нарисует скример
             const img = new Image();
             img.src = 'scare.jpg';
             img.onload = () => {
@@ -203,33 +201,28 @@
                 const cy = fc.height / 2;
                 const s = Math.min(fc.width, fc.height) * 0.45;
 
-                // Бледный череп/лицо
                 fctx.fillStyle = '#e5e5e5';
                 fctx.beginPath();
                 fctx.ellipse(cx, cy, s * 0.75, s * 0.95, 0, 0, Math.PI * 2);
                 fctx.fill();
 
-                // Черные провалы глаз
                 fctx.fillStyle = '#000000';
                 fctx.beginPath();
                 fctx.ellipse(cx - s * 0.32, cy - s * 0.2, s * 0.22, s * 0.28, -0.2, 0, Math.PI * 2);
                 fctx.ellipse(cx + s * 0.32, cy - s * 0.2, s * 0.22, s * 0.28, 0.2, 0, Math.PI * 2);
                 fctx.fill();
 
-                // Красные зрачки
                 fctx.fillStyle = '#ff0000';
                 fctx.beginPath();
                 fctx.arc(cx - s * 0.32, cy - s * 0.2, s * 0.06, 0, Math.PI * 2);
                 fctx.arc(cx + s * 0.32, cy - s * 0.2, s * 0.06, 0, Math.PI * 2);
                 fctx.fill();
 
-                // Огромный кричащий рот
                 fctx.fillStyle = '#1a0000';
                 fctx.beginPath();
                 fctx.ellipse(cx, cy + s * 0.38, s * 0.32, s * 0.42, 0, 0, Math.PI * 2);
                 fctx.fill();
 
-                // Острые зубы
                 fctx.fillStyle = '#ffffff';
                 for (let i = -3; i <= 3; i++) {
                     fctx.beginPath();
@@ -262,12 +255,12 @@
             walls = [];
 
             if (lvl === 1) {
-                player = { x: w * 0.5, y: h * 0.85, r: 14 };
-                goal = { x: w * 0.5 - 30, y: h * 0.1, w: 60, h: 45 };
+                player = { x: w * 0.5, y: h * 0.85, r: 16 };
+                goal = { x: w * 0.5 - 35, y: h * 0.1, w: 70, h: 45 };
                 walls.push({ x: 0, y: 0, w: w * 0.35, h: h });
                 walls.push({ x: w * 0.65, y: 0, w: w * 0.35, h: h });
             } else if (lvl === 2) {
-                player = { x: w * 0.2, y: h * 0.85, r: 12 };
+                player = { x: w * 0.2, y: h * 0.85, r: 13 };
                 goal = { x: w * 0.8 - 25, y: h * 0.1, w: 50, h: 40 };
                 walls.push({ x: 0, y: 0, w: w, h: h * 0.08 });
                 walls.push({ x: 0, y: h * 0.92, w: w, h: h * 0.08 });
@@ -276,11 +269,19 @@
             } else if (lvl === 3) {
                 player = { x: w * 0.5, y: h * 0.88, r: 9 };
                 goal = { x: w * 0.5 - 20, y: h * 0.08, w: 40, h: 35 };
-                // Узкий коридор, где невозможно не задеть или не дойти до триггера
                 walls.push({ x: 0, y: h * 0.5, w: w * 0.44, h: h * 0.5 });
                 walls.push({ x: w * 0.56, y: h * 0.5, w: w * 0.44, h: h * 0.5 });
                 walls.push({ x: 0, y: 0, w: w * 0.47, h: h * 0.5 });
                 walls.push({ x: w * 0.53, y: 0, w: w * 0.47, h: h * 0.5 });
+            }
+        }
+
+        function tryGrab(x, y) {
+            if (scared) return;
+            // Широкая зона захвата (120px), чтобы срабатывало с первого касания
+            if (Math.hypot(x - player.x, y - player.y) < 120) {
+                dragging = true;
+                handleMove(x, y);
             }
         }
 
@@ -289,13 +290,11 @@
             player.x = clientX;
             player.y = clientY;
 
-            // На 3 уровне скример срабатывает на полпути в узком горлышке
             if (level === 3 && player.y < canvas.height * 0.42) {
                 triggerScream();
                 return;
             }
 
-            // Проверка касания стен
             for (let b of walls) {
                 if (player.x + player.r > b.x && player.x - player.r < b.x + b.w &&
                     player.y + player.r > b.y && player.y - player.r < b.y + b.h) {
@@ -308,7 +307,6 @@
                 }
             }
 
-            // Проверка финиша
             if (player.x > goal.x && player.x < goal.x + goal.w &&
                 player.y > goal.y && player.y < goal.y + goal.h) {
                 if (level < 3) {
@@ -319,39 +317,27 @@
             }
         }
 
-        canvas.addEventListener('mousedown', (e) => {
-            if (Math.hypot(e.clientX - player.x, e.clientY - player.y) < 35) dragging = true;
+        canvas.addEventListener('pointerdown', (e) => {
+            canvas.setPointerCapture(e.pointerId);
+            tryGrab(e.clientX, e.clientY);
         });
-        canvas.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
-        window.addEventListener('mouseup', () => dragging = false);
-
-        canvas.addEventListener('touchstart', (e) => {
-            const t = e.touches[0];
-            if (Math.hypot(t.clientX - player.x, t.clientY - player.y) < 45) dragging = true;
-        });
-        canvas.addEventListener('touchmove', (e) => {
-            e.preventDefault();
-            const t = e.touches[0];
-            handleMove(t.clientX, t.clientY);
-        }, { passive: false });
-        window.addEventListener('touchend', () => dragging = false);
+        canvas.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY));
+        canvas.addEventListener('pointerup', () => dragging = false);
+        canvas.addEventListener('pointercancel', () => dragging = false);
 
         function loop() {
             if (scared) return;
             ctx.fillStyle = '#1e272e';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Стены
             ctx.fillStyle = '#000000';
             for (let b of walls) {
                 ctx.fillRect(b.x, b.y, b.w, b.h);
             }
 
-            // Финиш
             ctx.fillStyle = '#ff2a55';
             ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
 
-            // Игрок (синяя точка)
             ctx.fillStyle = '#00d2ff';
             ctx.beginPath();
             ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
@@ -359,9 +345,9 @@
 
             if (!dragging) {
                 ctx.fillStyle = '#ffffff';
-                ctx.font = '13px sans-serif';
+                ctx.font = '14px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Зажми точку и веди!', player.x, player.y + 30);
+                ctx.fillText('Зажми точку и веди!', player.x, player.y + 34);
             }
 
             requestAnimationFrame(loop);
